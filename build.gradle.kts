@@ -52,6 +52,7 @@ intellijPlatform {
         ides {
             ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2024.2")
             ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.1")
+            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.2")
         }
     }
     pluginConfiguration {
@@ -60,7 +61,7 @@ intellijPlatform {
         version.set("1.0.0")
         ideaVersion {
             sinceBuild.set("241")
-            untilBuild.set("261.*")
+            untilBuild.set("263.*")
         }
         description.set(
             "Qiq template support for PhpStorm: HTML-aware syntax highlighting, full PHP " +
