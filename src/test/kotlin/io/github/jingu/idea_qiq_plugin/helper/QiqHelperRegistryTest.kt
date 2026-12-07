@@ -6,8 +6,8 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
 import com.intellij.testFramework.junit5.RunInEdt
 import com.intellij.testFramework.junit5.impl.TestApplicationExtension
-import com.intellij.testFramework.junit5.resources.ProjectExtension
 import com.jetbrains.php.lang.PhpFileType
+import io.github.jingu.idea_qiq_plugin.testutil.TestProjectExtension
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -34,7 +34,7 @@ class QiqHelperRegistryTest {
     companion object {
         @JvmField
         @RegisterExtension
-        val projectExtension = ProjectExtension()
+        val projectExtension = TestProjectExtension()
     }
 
     @Test

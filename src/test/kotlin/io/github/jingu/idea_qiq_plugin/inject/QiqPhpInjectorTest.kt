@@ -13,10 +13,10 @@ import com.intellij.psi.PsiLanguageInjectionHost
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.junit5.RunInEdt
 import com.intellij.testFramework.junit5.impl.TestApplicationExtension
-import com.intellij.testFramework.junit5.resources.ProjectExtension
 import com.jetbrains.php.lang.PhpLanguage
 import io.github.jingu.idea_qiq_plugin.lang.QiqFileType
 import io.github.jingu.idea_qiq_plugin.psi.QiqCodeHost
+import io.github.jingu.idea_qiq_plugin.testutil.TestProjectExtension
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -29,7 +29,7 @@ class QiqPhpInjectorTest {
     companion object {
         @JvmField
         @RegisterExtension
-        val projectExtension = ProjectExtension()
+        val projectExtension = TestProjectExtension()
 
         /** Always prepended to the first fragment so `$this->...()` resolves to the stub. */
         private const val THIS_PRELUDE = "<?php /** @var \\QiqTemplate \$this */ ?>"

@@ -1,10 +1,11 @@
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.2.20"
-    id("org.jetbrains.intellij.platform") version "2.9.0"
+    kotlin("jvm") version "2.4.21"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
     id("org.jetbrains.grammarkit") version "2022.3.2.2"
 }
 
@@ -12,6 +13,9 @@ kotlin {
     jvmToolchain(21)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_21)
+        // The IDE supplies the Kotlin stdlib at runtime, so keep the API level
+        // independent of the compiler version needed to read newer platforms.
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
     }
 }
 
@@ -23,7 +27,8 @@ repositories {
 // --- IntelliJ / PhpStorm を指定 & PHP を「同梱プラグイン依存」として追加 ---
 dependencies {
     intellijPlatform {
-        phpstorm("2024.2")                 // ← PhpStorm 2024.2 をビルドターゲットに
+        // Defaults to 2024.2; pass -PplatformVersion=2026.3.1 etc. to test against another IDE.
+        phpstorm(providers.gradleProperty("platformVersion").getOrElse("2024.2"))
         bundledPlugin("com.jetbrains.php") // ← PhpLanguage 等が解決される
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.JUnit5)
@@ -35,6 +40,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
+    // Test-session hook (testutil.IgnoreJsBundledLibraryErrors) needs the launcher API.
+    testImplementation("org.junit.platform:junit-platform-launcher")
 }
 
 val intellijTestDependencies = configurations.named("intellijPlatformTestDependencies")
@@ -48,11 +55,12 @@ configurations.named("testRuntimeOnly") {
 }
 
 intellijPlatform {
+    buildSearchableOptions.set(false)
     pluginVerification {
         ides {
-            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2024.2")
-            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.1")
-            ide(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.2")
+            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2024.2")
+            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.1")
+            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2026.2")
         }
     }
     pluginConfiguration {
@@ -100,8 +108,6 @@ tasks.named<KotlinCompile>("compileKotlin") {
 sourceSets.main {
     java.srcDirs("src/gen")
 }
-
-tasks.buildSearchableOptions { enabled = false }
 
 kotlin {
     sourceSets.main {
