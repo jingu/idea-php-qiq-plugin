@@ -9,8 +9,7 @@ import io.github.jingu.idea_qiq_plugin.lang.QiqTokenTypes
 class QiqSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getHighlightingLexer() = QiqLexerAdapter()
 
-    override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> {
-        if (tokenType == null) return emptyArray()
+    override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> {
         return when (tokenType) {
             // ==== RAW ({{= ... }})
             QiqTokenTypes.LBRACE_EQ, QiqTokenTypes.RBRACE_EQ,
