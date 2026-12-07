@@ -55,6 +55,7 @@ configurations.named("testRuntimeOnly") {
 }
 
 intellijPlatform {
+    buildSearchableOptions.set(false)
     pluginVerification {
         ides {
             create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PhpStorm, "2024.2")
@@ -107,8 +108,6 @@ tasks.named<KotlinCompile>("compileKotlin") {
 sourceSets.main {
     java.srcDirs("src/gen")
 }
-
-tasks.buildSearchableOptions { enabled = false }
 
 kotlin {
     sourceSets.main {
