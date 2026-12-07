@@ -148,7 +148,7 @@ class QiqPhpInjector : MultiHostInjector, DumbAware {
         log.debug("QiqPhpInjector: QiqCodeHost, text='${raw.take(40)}'")
 
         val leadingWs = raw.indexOfFirst { !it.isWhitespace() }.let { if (it == -1) raw.length else it }
-        if (leadingWs >= raw.length) return null
+        if (leadingWs >= raw.length) return buildEmptyCodeHostFragment(host, raw)
 
         val lastContentIndex = raw.indexOfLast { !it.isWhitespace() }
         if (lastContentIndex < leadingWs) return null
@@ -236,6 +236,22 @@ class QiqPhpInjector : MultiHostInjector, DumbAware {
         }
 
         return PhpInjectionFragment(host, injectionRange, prefix, suffix)
+    }
+
+    /**
+     * Whitespace-only tag such as `{{ }}` while the user is still typing. It is
+     * injected over its whole text so completion finds the PHP fragment at the
+     * caret in the original file, not only in the dummy-identifier copy.
+     */
+    private fun buildEmptyCodeHostFragment(host: QiqCodeHost, raw: String): PhpInjectionFragment {
+        val range = TextRange(0, raw.length)
+        val escapeMethod = escapeMethodFromElementType(host)
+        return when {
+            escapeMethod != null ->
+                PhpInjectionFragment(host, range, "<?= \\${resolveRuntimeClass(host)}::$escapeMethod(", ") ?>")
+            host.isPrintLike() -> PhpInjectionFragment(host, range, "<?= ", " ?>")
+            else -> PhpInjectionFragment(host, range, "<?php ", " ?>")
+        }
     }
 
     private fun resolveRuntimeClass(host: QiqCodeHost): String {
